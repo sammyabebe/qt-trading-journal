@@ -1,21 +1,26 @@
 import { createBrowserClient as createBrowserClientSSR } from "@supabase/ssr"
 
-let client: ReturnType<typeof createBrowserClientSSR> | undefined
+const GLOBAL_KEY = "__supabase_browser_client__"
 
-export function createBrowserClient() {
-  if (client) {
-    return client
-  }
+function getClient(): ReturnType<typeof createBrowserClientSSR> | undefined {
+  return (globalThis as any)[GLOBAL_KEY]
+}
 
+function setClient(c: ReturnType<typeof createBrowserClientSSR>) {
+  ;(globalThis as any)[GLOBAL_KEY] = c
+}
+
+function createSingletonClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.error("[v0] Missing Supabase environment variables")
-    throw new Error("Missing Supabase configuration. Please check your environment variables.")
+    throw new Error(
+      "Missing Supabase environment variables: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    )
   }
 
-  client = createBrowserClientSSR(supabaseUrl, supabaseAnonKey, {
+  return createBrowserClientSSR(supabaseUrl, supabaseAnonKey, {
     cookies: {
       get(name: string) {
         if (typeof document === "undefined") return undefined
@@ -35,14 +40,22 @@ export function createBrowserClient() {
         const cookie = `${name}=${encodeURIComponent(value)}; path=${cookieOptions.path}; SameSite=${cookieOptions.sameSite}${cookieOptions.maxAge ? `; Max-Age=${cookieOptions.maxAge}` : ""}${options.domain ? `; Domain=${options.domain}` : ""}`
         document.cookie = cookie
       },
-      remove(name: string, options: any) {
+      remove(name: string) {
         if (typeof document === "undefined") return
         document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`
       },
     },
   })
+}
 
-  return client
+export function createBrowserClient() {
+  const existing = getClient()
+  if (existing) {
+    return existing
+  }
+  const newClient = createSingletonClient()
+  setClient(newClient)
+  return newClient
 }
 
 export function createClient() {

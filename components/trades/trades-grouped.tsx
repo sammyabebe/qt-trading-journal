@@ -30,10 +30,7 @@ export function TradesGrouped({ trades }: { trades: Trade[] }) {
       const monthKey = `${year}-${month}`
       const monthName = date.toLocaleDateString("en-US", { month: "long", year: "numeric" })
 
-      const weekStart = new Date(date)
-      weekStart.setDate(date.getDate() - date.getDay())
-      const weekKey = weekStart.toISOString().split("T")[0]
-      const weekNumber = Math.ceil((date.getDate() - date.getDay() + 1) / 7)
+      const weekNumber = Math.ceil(date.getDate() / 7)
 
       if (!groups[monthName]) {
         groups[monthName] = {}

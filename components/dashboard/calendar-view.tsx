@@ -113,7 +113,7 @@ export function CalendarView({ trades }: { trades: Trade[] }) {
               {day && (
                 <div className="flex h-full flex-col items-center justify-center p-0.5">
                   <span
-                    className={`text-xs sm:text-base font-bold ${day.hasTrades ? (day.pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : "text-muted-foreground"}`}
+                    className={`text-xs sm:text-base font-bold ${day.isToday && !day.hasTrades ? "text-primary" : day.hasTrades ? (day.pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400") : "text-muted-foreground"}`}
                   >
                     {day.day}
                   </span>
@@ -253,6 +253,10 @@ export function CalendarView({ trades }: { trades: Trade[] }) {
           <div className="flex items-center gap-1 sm:gap-2">
             <div className="h-3 w-3 rounded border-2 border-red-500/40 bg-red-500/20" />
             <span className="text-muted-foreground font-medium text-[10px] sm:text-xs">Loss Days</span>
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <div className="h-3 w-3 rounded ring-2 ring-primary ring-offset-1 ring-offset-background border border-primary bg-primary/10" />
+            <span className="text-muted-foreground font-medium text-[10px] sm:text-xs">Today</span>
           </div>
         </div>
       </CardContent>

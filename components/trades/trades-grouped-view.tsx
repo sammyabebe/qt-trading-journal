@@ -29,12 +29,9 @@ interface GroupedTrades {
   }
 }
 
-const getWeekNumber = (date: Date): number => {
-  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
-  const dayNum = d.getUTCDay() || 7
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum)
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
-  return Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+const getWeekOfMonth = (date: Date): number => {
+  const day = date.getDate()
+  return Math.ceil(day / 7)
 }
 
 const groupTradesByMonthWeek = (trades: Trade[]): GroupedTrades => {
@@ -43,7 +40,7 @@ const groupTradesByMonthWeek = (trades: Trade[]): GroupedTrades => {
   trades.forEach((trade) => {
     const date = new Date(trade.entry_date)
     const month = date.toLocaleDateString("en-US", { month: "long", year: "numeric" })
-    const week = getWeekNumber(date)
+    const week = getWeekOfMonth(date)
     const weekLabel = `Week ${week}`
 
     if (!grouped[month]) {
